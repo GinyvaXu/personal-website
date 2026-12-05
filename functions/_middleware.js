@@ -22,6 +22,7 @@ const HOST_ROUTES = {
   "claudefloat.ginyva.site": "/projects/claudefloat/",
   "hexwar.ginyva.site":      "/projects/hexwar/",
   "gallery.ginyva.site":     "/projects/gallery/",
+  "c-quiz.ginyva.site":      "/quiz/",
 };
 
 const APEX = "ginyva.site";

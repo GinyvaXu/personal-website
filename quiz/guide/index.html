@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>教程 · C 语言概念刷题</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #0b1016; color: #d7e0ea;
+         font: 15px/1.75 -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif; }
+  .wrap { max-width: 760px; margin: 0 auto; padding: 40px 22px 80px; }
+  a { color: #3ddc97; }
+  h1 { font-size: 26px; margin: 0 0 6px; letter-spacing: .5px; }
+  .sub { color: #7d8b99; font-size: 13px; margin-bottom: 30px; }
+  h2 { font-size: 17px; margin: 34px 0 10px; padding-left: 10px; border-left: 3px solid #3ddc97; }
+  p, li { color: #b8c4d0; }
+  code { background: #16202b; padding: 1px 6px; border-radius: 4px; color: #ffd9a3; font-size: 13px; }
+  .card { background: #0e141b; border: 1px solid #223040; border-radius: 10px; padding: 16px 18px; margin: 14px 0; }
+  .k { display: inline-block; min-width: 26px; padding: 0 6px; border: 1px solid #2c3a4a; border-radius: 5px;
+       background: #16202b; color: #cfdae6; font: 12px/1.6 ui-monospace, monospace; text-align: center; }
+  .back { display: inline-block; margin-bottom: 18px; color: #6f7d8b; text-decoration: none; font-size: 13px; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; margin: 10px 0; }
+  th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid #1c2735; }
+  th { color: #8b98a5; font-weight: 500; font-size: 12.5px; }
+  .tip { border-left-color: #ffb454; }
+  footer { margin-top: 46px; color: #556372; font-size: 12px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="../">← 回到刷题页</a>
+  <h1>C 语言概念刷题 · 使用教程</h1>
+  <div class="sub">871 题 · 150 个概念 · 150 份讲义｜对应《程序设计基础》7 份课件与 9 套真题</div>
+
+  <h2>一、档案制：不注册，输名字就能接着刷</h2>
+  <p>打开页面右上角会显示 <code>👤 未设档案</code>，点它输入一个<strong>档案名</strong>即可开始。规则很简单：</p>
+  <div class="card">
+    <ul>
+      <li><strong>同名 = 同一档案</strong>：换电脑、换浏览器，输入同样的名字就能接着上次的进度。</li>
+      <li><strong>不设密码</strong>：所以不要用真实姓名全称，也别用别人容易猜到的名字。</li>
+      <li><strong>自动登录</strong>：登录过的浏览器下次打开自动回到你的档案；同一网络下没登录时，会提示「上次是 XXX，继续吗？」。</li>
+      <li><strong>断网也能刷</strong>：进度先存本机，联网后自动补传；顶部小圆点绿色=已同步，黄色=同步中，红色=同步失败。</li>
+    </ul>
+  </div>
+
+  <h2>二、两轮通关：基础 → 进阶 → 解锁下一讲</h2>
+  <table>
+    <tr><th>规则</th><th>说明</th></tr>
+    <tr><td>分层</td><td>每道题标「基础」或「进阶」：基础看识记与直接读结果，进阶要综合、推演、避坑</td></tr>
+    <tr><td>通过一轮</td><td>同一讲同一轮，一次练习 <strong>≥10 题</strong> 且 <strong>正确率 ≥60%</strong></td></tr>
+    <tr><td>解锁下一讲</td><td>本讲基础轮与进阶轮都通过后，下一讲显示「已解锁」</td></tr>
+    <tr><td>软锁</td><td>没解锁的讲只提示 🔒，<strong>仍然可以练</strong>，只是不改变解锁顺序</td></tr>
+  </table>
+  <p>首页顶部「接着刷」会按课件顺序告诉你现在该练哪一讲的哪一轮，点一下就开始。</p>
+
+  <h2>三、难度星级与筛题</h2>
+  <p>每题 1–5 星（★ 越多越难）：1 星识记、2 星一步推理、3 星两三步或小陷阱、4 星综合推演、5 星长代码或边界陷阱。</p>
+  <p>选概念区域下方可以：<strong>按星级多选</strong>、<strong>按层级筛选</strong>（基础/进阶）；开练后题目会自动<strong>由易到难</strong>排序。</p>
+
+  <h2>四、怎么刷更有效</h2>
+  <div class="card">
+    <ul>
+      <li>先按「接着刷」走基础轮，过了再打进阶轮；两轮都过就进下一讲。</li>
+      <li>答错别跳过：解析里有「逐项错因 + 解题步骤 + 常见坑」，看完再下一题。</li>
+      <li>一批结束会汇总<strong>这批错题涉及的概念讲义</strong>（课件英文原文 + 翻译 + 中文精讲）。</li>
+      <li>掌握度 <strong>e.g. 62%</strong> = 平滑准确率 72% + 覆盖度 28%，只重复刷同一题不会涨太多。</li>
+      <li>错题本可筛、可重做、可导出 Markdown；进度可导出 JSON 做备份。</li>
+    </ul>
+  </div>
+
+  <h2>五、键盘快捷键</h2>
+  <p><span class="k">1</span>–<span class="k">4</span> 或 <span class="k">A</span>–<span class="k">D</span> 选项 ·
+     <span class="k">Enter</span> 确定 / 下一题 · <span class="k">→</span> 下一题 · <span class="k">Esc</span> 关闭讲义</p>
+
+  <h2>六、常见问题</h2>
+  <div class="card">
+    <p><strong>忘记档案名了？</strong> 同一浏览器会自动登录；换设备只能凭名字，所以建议用固定、好记的名字（比如英文昵称）。</p>
+    <p><strong>别人用了我一样的名字？</strong> 那就是同一个档案，会互相覆盖。换个更独特的名字即可。</p>
+    <p><strong>两个设备同时刷？</strong> 后保存的会提示「已载入最新版本」，以服务端为准，避免互相覆盖。</p>
+    <p><strong>想从头开始？</strong> 换个新档案名即可；旧档案的数据仍保留在服务端。</p>
+  </div>
+
+  <footer>c-quiz · Ginyva 工具站 · 题库 v0.3</footer>
+</div>
+</body>
+</html>
