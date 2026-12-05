@@ -696,7 +696,7 @@ select.sel{background:var(--panel);border:1px solid var(--line);border-radius:6p
 
 /* 默认全部隐藏，桌面端不参与布局 */
 #m-host { display: none; }
-#m-host { position: fixed; inset: 0; z-index: 900; }
+#m-host { position: fixed; inset: 0; z-index: 9500; }
 #m-shell, #m-practice, #m-fb, #m-lecture, #m-pick, #m-result { display: none; }
 
 #m-shell, #m-practice, #m-fb, #m-lecture, #m-pick, #m-result {
@@ -910,7 +910,7 @@ select.sel{background:var(--panel);border:1px solid var(--line);border-radius:6p
 
 /* 默认全部隐藏，桌面端不参与布局 */
 #m-host { display: none; }
-#m-host { position: fixed; inset: 0; z-index: 900; }
+#m-host { position: fixed; inset: 0; z-index: 9500; }
 #m-shell, #m-practice, #m-fb, #m-lecture, #m-pick, #m-result { display: none; }
 
 #m-shell, #m-practice, #m-fb, #m-lecture, #m-pick, #m-result {
@@ -2991,9 +2991,31 @@ const DATA = {"meta":{"bankVersion":"v0.3","starsDist":{"1":116,"2":384,"3":236,
   }
 
   /* ---------------- 启动 ---------------- */
+  /* 站点公告条是固定 9999 层的匿名 div，会挡住移动端顶栏 → 在刷题页隐藏 */
+  function hideSiteBanner() {
+    try {
+      Array.prototype.forEach.call(document.body.children, function (d) {
+        if (!d || !d.tagName) return;
+        var id = d.id || "", cls = String(d.className || "");
+        // 自己的东西一律不动：移动端外壳、档案弹层、提示、抽屉、桌面弹窗
+        if (/^(m-host|m-shell|toast|cq-|md-|dr-)/.test(id)) return;
+        if (/(^|\s)(drawer|modal|cq-|toast)/.test(cls)) return;
+        if (d.querySelector && d.querySelector("#m-host")) return;
+        var cs = getComputedStyle(d);
+        if (cs.position !== "fixed") return;
+        if (parseInt(cs.zIndex || "0", 10) < 9000) return;
+        // 站点公告条：顶部固定、高约 40–80px、含关闭按钮
+        var r = d.getBoundingClientRect();
+        if (r.top <= 4 && r.height > 24 && r.height < 120) d.style.display = "none";
+      });
+    } catch (e) {}
+  }
+
   function boot() {
     if (!isMobile()) return;
     build();
+    hideSiteBanner();
+    var tries = 0, t = setInterval(function () { hideSiteBanner(); if (++tries > 12) clearInterval(t); }, 500);
     refreshStatus();
     showTab("quiz");
     console.log("[m-quiz] 移动端外壳已加载（方向 B）");
