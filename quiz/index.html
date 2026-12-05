@@ -2542,6 +2542,7 @@ const DATA = {"meta":{"bankVersion":"v0.3","starsDist":{"1":116,"2":384,"3":236,
       b.classList.toggle("on", b.dataset.mt === t);
     });
     var scroll = el("m-scroll"); if (scroll) scroll.scrollTop = 0;
+    refreshStatus();
     if (t === "quiz") { T("刷题"); renderQuiz(); }
     if (t === "progress") { T("进度"); renderProgress(); }
     if (t === "lectures") { T("讲义"); renderLectures(); }
@@ -2987,7 +2988,7 @@ const DATA = {"meta":{"bankVersion":"v0.3","starsDist":{"1":116,"2":384,"3":236,
     document.addEventListener("visibilitychange", function () {
       if (document.visibilityState === "visible") refreshStatus();
     });
-    setInterval(refreshStatus, 4000);
+    setInterval(refreshStatus, 1500);
   }
 
   /* ---------------- 启动 ---------------- */
