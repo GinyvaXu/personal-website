@@ -865,7 +865,7 @@ select.sel{background:var(--panel);border:1px solid var(--line);border-radius:6p
 #m-result .acts button.primary { background: var(--acc); border-color: transparent; color: #04121e; font-weight: 700; }
 
 /* 讲义阅读 */
-#m-lecture.on { display: block; position: absolute; inset: 0; z-index: 945; overflow-y: auto;
+#m-lecture.on { display: block; position: absolute; inset: 0; z-index: 970; overflow-y: auto;
   -webkit-overflow-scrolling: touch; padding: 0 18px calc(40px + env(safe-area-inset-bottom)); }
 #m-lecture .lhead { position: sticky; top: 0; background: rgba(5,8,11,.95); backdrop-filter: blur(10px);
   display: flex; align-items: center; gap: 10px; padding: calc(12px + env(safe-area-inset-top)) 0 10px; }
@@ -900,6 +900,16 @@ select.sel{background:var(--panel);border:1px solid var(--line);border-radius:6p
 #m-pick .pick-lec .m { margin-left: auto; font: 10.5px/1 var(--mono); color: var(--dim2); }
 #m-pick .go { display: flex; align-items: center; justify-content: center; width: 100%; height: 50px; margin-top: 14px;
   border: 0; border-radius: 14px; background: var(--acc); color: #04121e; font-size: 15px; font-weight: 700; }
+
+/* 未完成批次：继续/放弃 */
+#m-shell .resume { display: flex; align-items: center; gap: 12px; padding: 13px 14px; border-radius: 14px;
+  border: 1px solid rgba(255,180,84,.45); background: rgba(255,180,84,.08); margin: 2px 0 14px; }
+#m-shell .resume .t { flex: 1; min-width: 0; }
+#m-shell .resume .t b { display: block; font-size: 14.5px; color: var(--amber); }
+#m-shell .resume .t span { font: 11px/1.5 var(--mono); color: var(--dim); }
+#m-shell .resume button { flex: 0 0 auto; height: 40px; padding: 0 14px; border-radius: 11px;
+  border: 1px solid var(--line2); background: transparent; color: var(--tx); font-size: 13px; }
+#m-shell .resume button.primary { background: var(--amber); border-color: transparent; color: #1a1206; font-weight: 700; }
 
 </style>
 <template id="m-css"><style>
@@ -1079,7 +1089,7 @@ select.sel{background:var(--panel);border:1px solid var(--line);border-radius:6p
 #m-result .acts button.primary { background: var(--acc); border-color: transparent; color: #04121e; font-weight: 700; }
 
 /* 讲义阅读 */
-#m-lecture.on { display: block; position: absolute; inset: 0; z-index: 945; overflow-y: auto;
+#m-lecture.on { display: block; position: absolute; inset: 0; z-index: 970; overflow-y: auto;
   -webkit-overflow-scrolling: touch; padding: 0 18px calc(40px + env(safe-area-inset-bottom)); }
 #m-lecture .lhead { position: sticky; top: 0; background: rgba(5,8,11,.95); backdrop-filter: blur(10px);
   display: flex; align-items: center; gap: 10px; padding: calc(12px + env(safe-area-inset-top)) 0 10px; }
@@ -1114,6 +1124,16 @@ select.sel{background:var(--panel);border:1px solid var(--line);border-radius:6p
 #m-pick .pick-lec .m { margin-left: auto; font: 10.5px/1 var(--mono); color: var(--dim2); }
 #m-pick .go { display: flex; align-items: center; justify-content: center; width: 100%; height: 50px; margin-top: 14px;
   border: 0; border-radius: 14px; background: var(--acc); color: #04121e; font-size: 15px; font-weight: 700; }
+
+/* 未完成批次：继续/放弃 */
+#m-shell .resume { display: flex; align-items: center; gap: 12px; padding: 13px 14px; border-radius: 14px;
+  border: 1px solid rgba(255,180,84,.45); background: rgba(255,180,84,.08); margin: 2px 0 14px; }
+#m-shell .resume .t { flex: 1; min-width: 0; }
+#m-shell .resume .t b { display: block; font-size: 14.5px; color: var(--amber); }
+#m-shell .resume .t span { font: 11px/1.5 var(--mono); color: var(--dim); }
+#m-shell .resume button { flex: 0 0 auto; height: 40px; padding: 0 14px; border-radius: 11px;
+  border: 1px solid var(--line2); background: transparent; color: var(--tx); font-size: 13px; }
+#m-shell .resume button.primary { background: var(--amber); border-color: transparent; color: #1a1206; font-weight: 700; }
 
 </style></template>
 <script>
@@ -2425,6 +2445,9 @@ const DATA = {"meta":{"bankVersion":"v0.3","starsDist":{"1":116,"2":384,"3":236,
     lastResult: () => lastResult,
     clearLast: () => { lastResult = null; },
     answered: () => (S.session ? S.session.answers.length : 0),
+    resumeQuestion: () => { picked = null; graded = false; renderQuestion(); },
+    abandon: () => { S.session = null; picked = null; graded = false; save(true); },
+    hasSession: () => !!(S.session && S.session.ids && S.session.ids.length),
     lastAnswer: () => {
       const s = S.session;
       if (!s || !s.answers.length) return null;
@@ -2568,6 +2591,18 @@ const DATA = {"meta":{"bankVersion":"v0.3","starsDist":{"1":116,"2":384,"3":236,
     var wrongN = Object.keys(S().wrong || {}).length;
     var h = "";
 
+    // 未完成的一批：优先给「继续 / 放弃」
+    if (M.hasSession()) {
+      var ss = M.session();
+      var doneN = ss.answers.length, totalN = ss.ids.length;
+      var nq = CQ.QBYID[ss.ids[ss.i]];
+      h += '<div class="resume" id="m-resume">' +
+        '<div class="t"><b>继续上次（' + doneN + " / " + totalN + ' 题）</b>' +
+        "<span>" + (nq ? esc(nq.stem.slice(0, 26)) + "…" : "下一题") + "</span></div>" +
+        '<button class="primary" id="m-resume-go">继续</button>' +
+        '<button id="m-resume-drop">放弃</button></div>';
+    }
+
     if (nr) {
       var lid = nr.lecture, tier = nr.tier;
       var lidx = CQ.LEC_META.findIndex(function (x) { return x.id === lid; }) + 1;
@@ -2604,6 +2639,14 @@ const DATA = {"meta":{"bankVersion":"v0.3","starsDist":{"1":116,"2":384,"3":236,
     h += '<div class="hint">' + (CQ.state().updated ? "自动保存 · 断网也能刷" : "开始第一题") + "</div>";
 
     box.innerHTML = h;
+    var rgo = el("m-resume-go");
+    if (rgo) rgo.onclick = resumePractice;
+    var rdrop = el("m-resume-drop");
+    if (rdrop) rdrop.onclick = function () {
+      if (!confirm("放弃这一批？已答的题仍会计入统计与错题本，但这一批不会结算。")) return;
+      M.abandon();
+      showTab("quiz");
+    };
     var go = el("m-go");
     if (go) go.onclick = function () { startPractice({ scope: { lecture: nr.lecture, tier: nr.tier }, count: Math.min(20, poolN) }); };
     var gl = el("m-go-lec");
@@ -2834,7 +2877,14 @@ const DATA = {"meta":{"bankVersion":"v0.3","starsDist":{"1":116,"2":384,"3":236,
   /* ---------------- 练习 ---------------- */
   function startPractice(opts) {
     if (!opts || (!opts.ids && !opts.sel && !opts.scope)) opts = opts || {};
+    var cur = M.session();
+    if (cur && cur.answers && cur.answers.length) {
+      if (!opts.keepSession && !confirm("还有一批没做完（" + cur.answers.length + " / " + cur.ids.length +
+          "），开始新的会丢掉它。确定开新的？")) return;
+      if (!opts.keepSession) M.abandon();
+    }
     M.start(opts);
+    el("m-fb").classList.remove("on");
     var s = M.session();
     if (!s) { CQ.toast("没有可抽的题"); return; }
     el("m-practice").classList.add("on");
@@ -2898,7 +2948,7 @@ const DATA = {"meta":{"bankVersion":"v0.3","starsDist":{"1":116,"2":384,"3":236,
     var nx = el("m-next");
     nx.textContent = (M.session().i + 1 >= M.session().ids.length) ? "看结果 →" : "下一题 →";
     var lecBtn = el("m-lec");
-    lecBtn.onclick = function () { el("m-fb").classList.remove("on"); openLecture(q.concept); };
+    lecBtn.onclick = function () { openLecture(q.concept); };   // 讲义层 970 > 解析 960，返回后解析仍在
     setTimeout(function () { el("m-fb").classList.add("on"); }, 180);
   }
 
@@ -2912,11 +2962,32 @@ const DATA = {"meta":{"bankVersion":"v0.3","starsDist":{"1":116,"2":384,"3":236,
 
   function exitPractice() {
     var s = M.session();
-    if (s && s.answers.length && !confirm("退出本批？已答的题会计入统计，但本批不算完成（不影响两轮通关判断）。")) return;
-    if (s) { CQ.state().session = null; CQ.saveNow(); }
+    if (s) {
+      var answered = s.answers.length;
+      var msg = answered
+        ? "退出本批？进度已保存，首页会出现「继续上次」，下次从第 " + (s.i + 1) + " 题接着做。（这一批还没结算，暂不计入两轮通关）"
+        : "确定退出？这一批还没开始作答。";
+      if (!confirm(msg)) return;
+      if (answered) CQ.saveNow();   // 立刻落盘 + 云同步
+    }
     el("m-practice").classList.remove("on");
     el("m-fb").classList.remove("on");
     showTab("quiz");
+  }
+
+  /* 继续上次未完成的一批 */
+  function resumePractice() {
+    var s = M.session();
+    if (!s) { showTab("quiz"); return; }
+    if (s.answers.length >= s.ids.length) {   // 已答完但没结算
+      M.next();
+      showResult(M.lastResult());
+      return;
+    }
+    M.resumeQuestion();
+    el("m-practice").classList.add("on");
+    el("m-fb").classList.remove("on");
+    renderQ();
   }
 
   /* ---------------- 结果页 ---------------- */
@@ -2987,6 +3058,13 @@ const DATA = {"meta":{"bankVersion":"v0.3","starsDist":{"1":116,"2":384,"3":236,
     // 关页/切后台时刷新状态
     document.addEventListener("visibilitychange", function () {
       if (document.visibilityState === "visible") refreshStatus();
+    });
+    // 档案登录/切换后刷新当前页（否则续做卡片/统计是旧的）
+    document.addEventListener("cq-adopt", function () {
+      refreshStatus();
+      try {
+        if (!el("m-practice").classList.contains("on")) showTab(tab);
+      } catch (e) {}
     });
     setInterval(refreshStatus, 1500);
   }
@@ -3079,7 +3157,7 @@ const DATA = {"meta":{"bankVersion":"v0.3","starsDist":{"1":116,"2":384,"3":236,
   function compact(st) {
     var o = {};
     for (var k in st) if (Object.prototype.hasOwnProperty.call(st, k)) o[k] = st[k];
-    o.session = null;                        // 不让别的设备接着做半截批次
+    // 保留 session：刷新/换设备都能继续上次未完成的一批
     o.history = (o.history || []).slice(-30); // 历史裁剪
     return o;
   }
@@ -3190,6 +3268,7 @@ const DATA = {"meta":{"bankVersion":"v0.3","starsDist":{"1":116,"2":384,"3":236,
     closeModal();
     hideSuggest();
     setStatus("已登录", "ok");
+    try { document.dispatchEvent(new Event("cq-adopt")); } catch (e) {}
   }
 
   function doLogin(name) {
