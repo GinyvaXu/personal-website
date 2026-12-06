@@ -3250,6 +3250,13 @@ const DATA = {"meta":{"bankVersion":"v0.3","starsDist":{"1":116,"2":384,"3":236,
 
   /* ---------------- 核心流程 ---------------- */
   function adopt(payload) {
+    var prevName = "";
+    var localSession = null;
+    try {
+      prevName = localStorage.getItem(LS_LAST) || "";
+      localSession = window.__CQUIZ__.state().session;
+    } catch (e) {}
+
     me = payload.profile || null;
     if (!me) return;
     var data = payload.data || null;
@@ -3258,6 +3265,15 @@ const DATA = {"meta":{"bankVersion":"v0.3","starsDist":{"1":116,"2":384,"3":236,
     } else {
       window.__CQUIZ__.applyState(window.__CQUIZ__.defaultState());
     }
+    // 同一档案：服务端还没有这一批（比如刚退出就刷新、云同步还没到），保留本地未完成批次
+    try {
+      var hasLocal = localSession && localSession.ids && localSession.ids.length && localSession.answers && localSession.answers.length;
+      if (hasLocal && me.name === prevName && !window.__CQUIZ__.state().session) {
+        window.__CQUIZ__.state().session = localSession;
+        pending = true;
+        schedule();
+      }
+    } catch (e) {}
     window.__CQUIZ__.saveNow();
     try {
       var b = document.querySelector("#badge-wrong");
@@ -3311,6 +3327,16 @@ const DATA = {"meta":{"bankVersion":"v0.3","starsDist":{"1":116,"2":384,"3":236,
     timer = setTimeout(flush, 1500);
   }
 
+  /* 关页/切后台：用 sendBeacon 同步上报，避免防抖没发出去就丢 */
+  function beaconFlush() {
+    if (!me || !pending || !window.__CQUIZ__) return;
+    try {
+      var body = JSON.stringify({ ver: me.ver, data: compact(window.__CQUIZ__.state()) });
+      var ok = navigator.sendBeacon(API + "/save", new Blob([body], { type: "application/json" }));
+      if (ok) pending = false;
+    } catch (e) {}
+  }
+
   function init() {
     ensureUI();
     ready = true;
@@ -3318,7 +3344,8 @@ const DATA = {"meta":{"bankVersion":"v0.3","starsDist":{"1":116,"2":384,"3":236,
     document.addEventListener("visibilitychange", function () {
       if (document.visibilityState === "hidden" && me && pending) flush();
     });
-    window.addEventListener("pagehide", function () { if (me && pending) flush(); });
+    window.addEventListener("pagehide", beaconFlush);
+    window.addEventListener("beforeunload", beaconFlush);
     window.addEventListener("online", function () { if (me) flush(); });
 
     api("/whoami").then(function (j) {
