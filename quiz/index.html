@@ -803,7 +803,22 @@ select.sel{background:var(--panel);border:1px solid var(--line);border-radius:6p
 #m-practice .pline { height: 2px; background: #101820; margin: 0 16px; }
 #m-practice .pline i { display: block; height: 100%; background: var(--acc); width: 5%; transition: width .2s; }
 #m-practice .pbody { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch;
-  padding: 18px 18px calc(30px + env(safe-area-inset-bottom)); }
+  padding: 18px 18px calc(96px + env(safe-area-inset-bottom)); }
+
+/* 判定后的常驻底栏：解析收起也能走「下一题」 */
+#m-practice .pfoot { position: absolute; left: 0; right: 0; bottom: 0; display: none; gap: 9px;
+  padding: 12px 18px calc(12px + env(safe-area-inset-bottom));
+  background: linear-gradient(rgba(5,8,11,0), rgba(5,8,11,.94) 34%); }
+#m-practice.graded .pfoot { display: flex; }
+#m-practice .pfoot button { flex: 1; height: 50px; border-radius: 14px; border: 1px solid var(--line2);
+  background: rgba(10,16,23,.9); color: var(--tx); font-size: 15px; }
+#m-practice .pfoot button.primary { background: var(--acc); border-color: transparent; color: #04121e; font-weight: 700; }
+
+/* 解析面板：右上角「收起」 */
+#m-fb .box .close { position: absolute; top: 12px; right: 14px; width: 34px; height: 34px;
+  border-radius: 50%; border: 1px solid var(--line2); background: #0c141c; color: var(--dim);
+  font-size: 15px; line-height: 1; }
+#m-fb .box { padding-top: 16px; }
 #m-practice .ptags { display: flex; align-items: center; gap: 9px; font: 10.5px/1 var(--mono);
   letter-spacing: .06em; color: var(--dim2); }
 #m-practice .ptags .star { color: var(--acc); }
@@ -1027,7 +1042,22 @@ select.sel{background:var(--panel);border:1px solid var(--line);border-radius:6p
 #m-practice .pline { height: 2px; background: #101820; margin: 0 16px; }
 #m-practice .pline i { display: block; height: 100%; background: var(--acc); width: 5%; transition: width .2s; }
 #m-practice .pbody { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch;
-  padding: 18px 18px calc(30px + env(safe-area-inset-bottom)); }
+  padding: 18px 18px calc(96px + env(safe-area-inset-bottom)); }
+
+/* 判定后的常驻底栏：解析收起也能走「下一题」 */
+#m-practice .pfoot { position: absolute; left: 0; right: 0; bottom: 0; display: none; gap: 9px;
+  padding: 12px 18px calc(12px + env(safe-area-inset-bottom));
+  background: linear-gradient(rgba(5,8,11,0), rgba(5,8,11,.94) 34%); }
+#m-practice.graded .pfoot { display: flex; }
+#m-practice .pfoot button { flex: 1; height: 50px; border-radius: 14px; border: 1px solid var(--line2);
+  background: rgba(10,16,23,.9); color: var(--tx); font-size: 15px; }
+#m-practice .pfoot button.primary { background: var(--acc); border-color: transparent; color: #04121e; font-weight: 700; }
+
+/* 解析面板：右上角「收起」 */
+#m-fb .box .close { position: absolute; top: 12px; right: 14px; width: 34px; height: 34px;
+  border-radius: 50%; border: 1px solid var(--line2); background: #0c141c; color: var(--dim);
+  font-size: 15px; line-height: 1; }
+#m-fb .box { padding-top: 16px; }
 #m-practice .ptags { display: flex; align-items: center; gap: 9px; font: 10.5px/1 var(--mono);
   letter-spacing: .06em; color: var(--dim2); }
 #m-practice .ptags .star { color: var(--acc); }
@@ -2521,6 +2551,10 @@ const DATA = {"meta":{"bankVersion":"v0.3","starsDist":{"1":116,"2":384,"3":236,
         '<div class="stem" id="m-qstem"></div>' +
         '<div id="m-qcode"></div>' +
         '<div id="m-qopts"></div>' +
+      '</div>' +
+      '<div class="pfoot" id="m-pfoot">' +
+        '<button id="m-pf-lec">看讲义</button>' +
+        '<button class="primary" id="m-pf-next">下一题 →</button>' +
       '</div>';
     ROOT.appendChild(pr);
 
@@ -2529,6 +2563,7 @@ const DATA = {"meta":{"bankVersion":"v0.3","starsDist":{"1":116,"2":384,"3":236,
     fb.innerHTML =
       '<div class="mask" id="m-fb-mask"></div>' +
       '<div class="box">' +
+        '<button class="close" id="m-fb-close" aria-label="收起">✕</button>' +
         '<div class="vw ok" id="m-vw">正确</div>' +
         '<div class="sec"><h4>正确答案</h4><p class="ans" id="m-ans"></p></div>' +
         '<div class="sec"><h4>解析</h4><p id="m-exp"></p></div>' +
@@ -2915,6 +2950,7 @@ const DATA = {"meta":{"bankVersion":"v0.3","starsDist":{"1":116,"2":384,"3":236,
       b.onclick = function () { answer(+b.dataset.i); };
     });
     el("m-pbody").scrollTop = 0;
+    el("m-practice").classList.remove("graded");
   }
 
   function answer(i) {
@@ -2945,8 +2981,11 @@ const DATA = {"meta":{"bankVersion":"v0.3","starsDist":{"1":116,"2":384,"3":236,
     el("m-mv").style.color = ok ? "var(--ok)" : "var(--no)";
     el("m-md").textContent = ok ? "▲ 本轮答对" : "▼ 已记入错题";
     el("m-mname").textContent = esc(L.zh || cn(q.concept));
+    var isLast = (M.session().i + 1 >= M.session().ids.length);
     var nx = el("m-next");
-    nx.textContent = (M.session().i + 1 >= M.session().ids.length) ? "看结果 →" : "下一题 →";
+    nx.textContent = isLast ? "看结果 →" : "下一题 →";
+    el("m-pf-next").textContent = isLast ? "看结果 →" : "下一题 →";
+    el("m-practice").classList.add("graded");
     var lecBtn = el("m-lec");
     lecBtn.onclick = function () { openLecture(q.concept); };   // 讲义层 970 > 解析 960，返回后解析仍在
     setTimeout(function () { el("m-fb").classList.add("on"); }, 180);
@@ -2971,6 +3010,7 @@ const DATA = {"meta":{"bankVersion":"v0.3","starsDist":{"1":116,"2":384,"3":236,
       if (answered) CQ.saveNow();   // 立刻落盘 + 云同步
     }
     el("m-practice").classList.remove("on");
+    el("m-practice").classList.remove("graded");
     el("m-fb").classList.remove("on");
     showTab("quiz");
   }
@@ -3048,6 +3088,12 @@ const DATA = {"meta":{"bankVersion":"v0.3","starsDist":{"1":116,"2":384,"3":236,
     });
     el("m-exit").onclick = exitPractice;
     el("m-next").onclick = nextQ;
+    el("m-pf-next").onclick = nextQ;
+    el("m-pf-lec").onclick = function () {
+      var q = M.cur();
+      if (q) openLecture(q.concept);
+    };
+    el("m-fb-close").onclick = function () { el("m-fb").classList.remove("on"); };
     el("m-fb-mask").onclick = function () {
       // 点遮罩先不关：避免误触漏看解析；只在已看过时允许关闭
       el("m-fb").classList.remove("on");
