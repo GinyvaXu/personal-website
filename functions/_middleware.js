@@ -23,6 +23,7 @@ const HOST_ROUTES = {
   "hexwar.ginyva.site":      "/projects/hexwar/",
   "gallery.ginyva.site":     "/projects/gallery/",
   "c-quiz.ginyva.site":      "/quiz/",
+  "serbia.ginyva.site":      "/travel/serbia/",
 };
 
 const APEX = "ginyva.site";
